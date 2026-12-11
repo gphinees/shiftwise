@@ -109,24 +109,73 @@ def cmd_detect(_args, _policy):
     print(json.dumps(dict(info, profile_exists=os.path.exists(cfg.profile_path())), ensure_ascii=False, indent=1))
 
 
+def _writable_dirs_on_path():
+    """User-writable directories already on PATH, in PATH order (no system directories)."""
+    home = os.path.realpath(os.path.expanduser("~"))
+    out = []
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        if not d:
+            continue
+        rd = os.path.realpath(os.path.expanduser(d))
+        if rd.startswith(home) and os.path.isdir(rd) and os.access(rd, os.W_OK) and "node_modules" not in rd:
+            out.append(rd)
+    return out
+
+
+def _add_to_user_path(directory):
+    """Make `directory` permanent on the user's PATH. Returns a short description of what was changed."""
+    import subprocess
+    if os.name == "nt":
+        ps = ("$p=[Environment]::GetEnvironmentVariable('Path','User'); if (-not $p) {$p=''}; "
+              "if (($p -split ';') -notcontains '%s') {[Environment]::SetEnvironmentVariable('Path', ($p.TrimEnd(';') + ';%s').TrimStart(';'), 'User')}"
+              % (directory, directory))
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=30)
+        return "PATH utilisateur Windows (variable d'environnement)"
+    line = 'export PATH="%s:$PATH"  # added by shiftwise' % directory
+    changed = []
+    for rc in (".profile", ".bashrc", ".zshrc"):
+        f = os.path.join(os.path.expanduser("~"), rc)
+        if rc != ".profile" and not os.path.exists(f):
+            continue
+        try:
+            content = open(f, encoding="utf-8").read() if os.path.exists(f) else ""
+        except OSError:
+            continue
+        if directory not in content:
+            with open(f, "a", encoding="utf-8") as fh:
+                fh.write("\n" + line + "\n")
+            changed.append("~/" + rc)
+    return ", ".join(changed) or "déjà présent"
+
+
 def cmd_install_launcher(args, _policy):
-    """Write an executable `sw` wrapper (default ~/.local/bin) pointing at this plugin copy."""
-    target_dir = os.path.expanduser(args[0]) if args else os.path.join(os.path.expanduser("~"), ".local", "bin")
+    """Install the `sw` launcher so that typing `sw` works: in a user directory already on PATH when there is
+    one (e.g. %LOCALAPPDATA%\\Microsoft\\WindowsApps on Windows, ~/.local/bin on most Linux), otherwise in
+    ~/.local/bin, which is then added to the user's PATH."""
+    if args:
+        target_dir, on_path = os.path.expanduser(args[0]), None
+    else:
+        candidates = _writable_dirs_on_path()
+        target_dir = candidates[0] if candidates else os.path.join(os.path.expanduser("~"), ".local", "bin")
+        on_path = bool(candidates)
     os.makedirs(target_dir, exist_ok=True)
     script = os.path.join(cfg.PLUGIN_ROOT, "scripts", "sw.py")
+    py = sys.executable or ("python" if os.name == "nt" else "python3")  # the interpreter that works here
     if os.name == "nt":
         path = os.path.join(target_dir, "sw.cmd")
-        content = '@echo off\r\npython "%s" %%*\r\n' % script
+        content = '@echo off\r\n"%s" "%s" %%*\r\n' % (py, script)
     else:
         path = os.path.join(target_dir, "sw")
-        content = '#!/bin/sh\nexec python3 "%s" "$@"\n' % script
+        content = '#!/bin/sh\nexec "%s" "%s" "$@"\n' % (py, script)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(content)
     os.chmod(path, 0o755)
-    on_path = target_dir in os.environ.get("PATH", "").split(os.pathsep)
     print("Lanceur installé : %s" % path)
-    if not on_path:
-        print("Attention : %s n'est pas dans le PATH (ajoute-le, ou lance le chemin complet)." % target_dir)
+    if on_path:
+        print("`sw` est utilisable tout de suite (ce dossier est déjà dans le PATH).")
+    elif on_path is False:
+        where = _add_to_user_path(target_dir)
+        print("Dossier ajouté au PATH (%s). Ouvre un nouveau terminal, puis tape `sw`." % where)
 
 
 def cmd_profile_template(_args, _policy):

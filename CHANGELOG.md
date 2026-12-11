@@ -2,6 +2,11 @@
 
 Measured numbers come from the benchmark in `bench/` (see [docs/BENCHMARK.md](docs/BENCHMARK.md)).
 
+## 1.7.2
+- `sw` installer: puts the launcher in a user directory already on PATH (Windows: `%LOCALAPPDATA%\Microsoft\WindowsApps`), or adds its directory to the user PATH itself. Uses the Python interpreter that ran the install. No more manual PATH step.
+- Desktop app / plain `claude`: after a streak of simple requests on Opus, Claude suggests switching the model selector to a cheaper model (it cannot switch it itself).
+- `/shiftwise:autopilot` explains the desktop-app limitation and what to do instead.
+
 ## 1.7.1
 - Vague requests (no recognised task type) start low again when a test command exists. The "no lowering" rule now applies only when nothing can verify the result. In 1.7.0, a lot with a custom check started on Opus / medium.
 - `shiftwise.py route` follows the same decision path as `sw` (task documents, project learning) and shows the profile and whether verification is possible.

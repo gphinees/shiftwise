@@ -206,11 +206,12 @@ def user_prompt(data, policy):
         dg = ms.get("downgrade", {})
         streak = dg.get("streak", 3)
         recent = hist[-streak:]
-        if (mode != "delegate" and dg.get("enabled") and len(recent) >= streak and cur_rank is not None
+        if (dg.get("enabled") and len(recent) >= streak and cur_rank is not None
                 and all(cur_rank - cfg.model_rank(policy, h["model"]) >= dg.get("min_rank_gap", 2) for h in recent)
                 and (ctx_tokens or 0) <= dg.get("max_context_tokens", 60000) and not recently):
-            parts.append("Les %d dernières demandes ne nécessitent pas %s : propose (une ligne) `/model %s` + `/effort %s` "
-                         "pour économiser des tokens (la passation sera générée automatiquement)."
+            parts.append("Les %d dernières demandes ne nécessitent pas %s : propose en une ligne de passer sur `/model %s` + `/effort %s` "
+                         "(ou le sélecteur de modèle de l'application de bureau) pour économiser ; Shiftwise confiera les tâches "
+                         "exigeantes à un sous-agent plus puissant. La passation sera générée automatiquement."
                          % (streak, _label(policy, cur_model), d["model"], d["effort"]))
             state["last_suggestion"], state["last_suggestion_at"] = key, state["prompt_count"]
         if parts:
