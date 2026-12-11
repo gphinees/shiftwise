@@ -440,6 +440,12 @@ class Driver:
             return None
 
     def run(self):
+        prof = self.policy.get("_active_profile")
+        why = {"economy": "tests détectés ou configurés → départ sur le modèle le moins cher, montée si les tests échouent",
+               "guarded": "aucune commande de tests → pas de filet de sécurité : Haiku pour la lecture, Sonnet pour le code, "
+                          "Opus pour le complexe. Configure autopilot.test_command dans .claude/shiftwise.json pour passer en economy",
+               "balanced": "profil balanced choisi dans la configuration", "quality": "profil quality choisi : le modèle le plus capable au départ"}
+        say("sw — profil %s : %s" % (prof, why.get(prof, "")), CYAN)
         say("sw — pilote automatique shiftwise (modèle et effort choisis à chaque demande). /quit pour sortir.", CYAN)
         first = self.read_prompt()
         while first is not None and not first:

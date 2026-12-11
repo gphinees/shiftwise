@@ -104,7 +104,7 @@ Defaults live in [`config/policy.json`](config/policy.json). You can override an
 
 | Key | Default | Meaning |
 |---|---|---|
-| `profile` | `auto` | `economy` when a test command is configured or detected (escalation can then be verified); otherwise `quality`, which starts at the estimated tier because no safety net is possible |
+| `profile` | `auto` | `economy` when a test command is configured or detected (escalation can then be verified); otherwise `guarded`: Haiku for reads, Sonnet for everyday code, Opus for complex or risky work |
 | `limits.max_model` | `fable` | set to `opus` if Claude Fable 5.2 isn't available on your account |
 | `autopilot.test_command` | auto-detected | `npm test`, `make test`, `pytest`, `manage.py test`, `test*.sh`… Set it yourself when the tests need a database or a custom runner, e.g. Odoo: `"odoo -d test_db --test-tags /my_module --stop-after-init"` |
 | `autopilot.finish_ratio` | `0.8` | when at least this share of checks pass, `sw` asks the same model to finish before shifting up |

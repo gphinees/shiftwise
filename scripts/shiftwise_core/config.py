@@ -56,7 +56,7 @@ def load_policy(cwd=None):
     verifiable = bool((policy.get("autopilot") or {}).get("test_command")) or bool(project.detect_test_command(project_dir(cwd)))
     policy["_verifiable"] = verifiable
     if prof == "auto":
-        prof = "economy" if verifiable else "quality"
+        prof = "economy" if verifiable else "guarded"
     policy["_active_profile"] = prof
     if prof in policy.get("profiles", {}):
         policy = deep_merge(policy, policy["profiles"][prof])

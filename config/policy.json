@@ -332,7 +332,7 @@
   },
   "profile": "auto",
   "profiles": {
-    "_doc": "Measured on bench/ (12 tasks, hidden tests, 100 % success for all three): economy 0.019 $/task (-90 % vs Opus high), balanced 0.049 $ (-74 %), quality ~0.147 $ (-21 %). v1.5: start tiers lowered after the long-task run (Haiku solved security, concurrency and multi-file tasks; risk-flagged L2 started on Opus for 0.40-0.70 $ vs 0.02 $ on Haiku). 'auto' = economy when the project has tests (escalation is then verifiable), balanced otherwise.",
+    "_doc": "Measured on bench/ (12 tasks, hidden tests, 100 % success for all three): economy 0.019 $/task (-90 % vs Opus high), balanced 0.049 $ (-74 %), quality ~0.147 $ (-21 %). v1.5: start tiers lowered after the long-task run (Haiku solved security, concurrency and multi-file tasks; risk-flagged L2 started on Opus for 0.40-0.70 $ vs 0.02 $ on Haiku). 'auto' = economy when the project has tests (escalation is then verifiable), balanced otherwise. v1.7.3: 'auto' without any test command now uses 'guarded' (no verifiable safety net): reads/trivial on Haiku, everyday coding on Sonnet (100 % on the bench at 0.111 $ vs Opus 0.325 $), complex/risky work on Opus high. 'quality' started everyday coding on Opus medium.",
     "economy": {
       "strategy": "escalate",
       "start_tiers": {
@@ -359,6 +359,18 @@
     },
     "quality": {
       "strategy": "quality"
+    },
+    "guarded": {
+      "strategy": "escalate",
+      "start_tiers": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 2,
+        "4": 4,
+        "5": 4,
+        "6": 4
+      }
     }
   }
 }

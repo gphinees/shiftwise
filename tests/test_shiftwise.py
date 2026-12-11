@@ -291,6 +291,7 @@ class SaversAndEscalationTests(unittest.TestCase):
     def test_escalate_starts_low_and_climbs(self):
         p = cfg.deep_merge(cfg.load_policy("/x"), {})
         p["strategy"] = "escalate"
+        p["start_tiers"] = p["profiles"]["balanced"]["start_tiers"]
         d = clf.classify("Il y a une race condition intermittente dans le worker", p)
         self.assertEqual((d["tier"], d["needed_tier"], d["model"]), (2, 4, "sonnet"))
         d2 = clf.classify("corrige la suite", p, previous_tier=d["tier"], failed=True)
@@ -352,8 +353,11 @@ class RealProjectFeedbackTests(unittest.TestCase):
 
     def test_vague_prompt_not_lowered(self):
         p = cfg.load_policy("/x")
-        p["strategy"] = "escalate"
-        self.assertEqual(clf.classify("Peux-tu t'occuper du ticket 4521 concernant les rapports mensuels", p)["tier"], 3)
+        p.update(strategy="escalate", _verifiable=False, _active_profile="economy")
+        text = "Peux-tu t'occuper du ticket 4521 concernant les rapports mensuels"
+        self.assertEqual(clf.classify(text, p)["tier"], 3)          # no safety net: not lowered
+        p["_active_profile"] = "guarded"
+        self.assertEqual(clf.classify(text, p)["model"], "sonnet")  # guarded: everyday work on Sonnet, not Opus
 
     def test_test_detection_and_auto_profile(self):
         from shiftwise_core import project
@@ -364,7 +368,7 @@ class RealProjectFeedbackTests(unittest.TestCase):
             self.assertTrue(project.has_tests(d))
             self.assertIsNone(project.detect_test_command(d))
             os.environ.pop("SHIFTWISE_PROFILE", None)
-            self.assertEqual(cfg.load_policy(d)["_active_profile"], "quality")
+            self.assertEqual(cfg.load_policy(d)["_active_profile"], "guarded")
             with open(os.path.join(d, "Makefile"), "w") as fh:
                 fh.write("test:\n\tpython -m pytest\n")
             self.assertEqual(project.detect_test_command(d), "make test")

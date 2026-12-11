@@ -2,6 +2,10 @@
 
 Measured numbers come from the benchmark in `bench/` (see [docs/BENCHMARK.md](docs/BENCHMARK.md)).
 
+## 1.7.3
+- Projects without a test command no longer run everything on Opus / medium. The `auto` profile now picks `guarded`: reads and trivial work on Haiku, everyday coding on Sonnet (100 % on the benchmark at 0.111 $ per task, against 0.325 $ for Opus), complex or risky work on Opus / high.
+- `sw` shows the active profile and why at startup, with what to configure to get `economy`.
+
 ## 1.7.2
 - `sw` installer: puts the launcher in a user directory already on PATH (Windows: `%LOCALAPPDATA%\Microsoft\WindowsApps`), or adds its directory to the user PATH itself. Uses the Python interpreter that ran the install. No more manual PATH step.
 - Desktop app / plain `claude`: after a streak of simple requests on Opus, Claude suggests switching the model selector to a cheaper model (it cannot switch it itself).
